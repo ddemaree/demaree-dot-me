@@ -196,7 +196,9 @@ export async function getPostForPage(slug: string): Promise<{
     return { post, topic: post ? await getTopic(postTopicId(post)) : undefined, isPreview: false };
   }
   const reference = result.entry.references?.topic?.entries[0];
-  const topic = reference ? normalizeTopic(reference) : undefined;
+  // Reference types come only from the dev-generated emdash-env.d.ts, so assert
+  // the topic shape here as publishedCollection<TopicData> does for topic lists.
+  const topic = reference ? normalizeTopic(reference as unknown as ContentEntry<TopicData>) : undefined;
   return { post: normalizePagePost(result.entry, topic?.id), topic, isPreview: true };
 }
 export function postTopicId(post: PostPageEntry) { return post.data.topic?.id ?? 'notebook'; }
