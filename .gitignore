@@ -35,3 +35,6 @@ src/assets/fonts/
 .dev.vars.*
 .emdash/
 emdash-env.d.ts
+
+# Amp orb portal links, generated per orb
+.amp/portals/

@@ -1,0 +1,9 @@
+services:
+  web:
+    # Port 4321 matches EMDASH_SITE_URL in the local .dev.vars.
+    command: pnpm astro dev --host 0.0.0.0 --port "$PORT"
+    port: 4321
+    health: /
+    portal:
+      title: demaree.me (dev)
+      description: Astro dev server with local EmDash data. Admin is at /_emdash/admin.

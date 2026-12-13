@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb for this repository. Runs non-interactively and is safe
+# to rerun on a warm snapshot.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() {
+	printf '\n==> %s\n' "$1"
+	SECONDS=0
+}
+done_step() {
+	printf '    done in %ss\n' "$SECONDS"
+}
+
+step "Checking Node.js (needs 22.16 or newer)"
+node -e '
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && minor < 16)) {
+	console.error(`Node.js ${process.versions.node} is too old; need >=22.16.0`);
+	process.exit(1);
+}
+console.log(`    node ${process.versions.node}`);
+'
+done_step
+
+step "Checking pnpm (pinned by packageManager)"
+pinned_pnpm="$(node -p 'require("./package.json").packageManager.split("@")[1]')"
+if [ "$(pnpm --version 2>/dev/null || true)" != "$pinned_pnpm" ]; then
+	corepack enable pnpm
+	corepack prepare "pnpm@$pinned_pnpm" --activate
+fi
+echo "    pnpm $(pnpm --version)"
+done_step
+
+step "Installing dependencies"
+CI=true pnpm install --frozen-lockfile
+done_step
+
+step "Creating local .dev.vars"
+if [ -f .dev.vars ]; then
+	echo "    .dev.vars exists; leaving it unchanged"
+else
+	# Local-only values for the Worker dev runtime; see docs/emdash-poc.md.
+	(umask 077 && printf 'EMDASH_SITE_URL=http://localhost:4321\n' > .dev.vars)
+	pnpm exec emdash secrets generate --write=.dev.vars > /dev/null
+	echo "    wrote .dev.vars"
+fi
+done_step
