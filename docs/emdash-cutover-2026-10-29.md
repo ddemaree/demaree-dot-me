@@ -15,8 +15,12 @@ adds no numbered core database migrations. See the [release notes](https://emdas
 
 Cloudflare Builds now connects this repository to `demaree-emdash-poc`:
 
-- `main`: `pnpm build`, then `pnpm exec wrangler deploy`.
-- Other branches: `pnpm build`, then `pnpm exec wrangler versions upload`.
+- `main`: `pnpm build`, then `pnpm exec cf deploy --prebuilt`.
+- Other branches: `pnpm build`, then `pnpm exec cf workers versions create --prebuilt`.
+
+These commands replaced `wrangler deploy` and `wrangler versions upload` when
+the site moved to `@astrojs/cloudflare` 15, which reads `cloudflare.config.ts`
+and writes the Worker to `.cloudflare/output/v1/` instead of `dist/`.
 
 The two Git build triggers on `demaree-dot-me` were removed with owner approval.
 That Worker's deployed version and data were retained for rollback; its three

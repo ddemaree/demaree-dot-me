@@ -84,9 +84,9 @@ in the build environment when building the Worker outside of Workers Builds.
 | `pnpm check:emdash` | Validate Markdoc conversion and Portable Text round trips |
 | `EMDASH_SITE_URL=https://… pnpm check:emdash-site` | Check every published page, archives, feeds, sitemap, redirects, and rendered CMS images |
 | `node scripts/check-content-dates.mjs` | Verify source dates and DST behavior across host time zones |
-| `pnpm build` | Create the Cloudflare production build in `dist/` |
+| `pnpm build` | Create the Cloudflare production build in `.cloudflare/output/v1/` |
 | `pnpm preview` | Preview the production build locally |
-| `pnpm exec wrangler deploy` | Deploy the built Worker to the configured Cloudflare target |
+| `pnpm exec cf deploy --prebuilt` | Deploy the built Worker to the configured Cloudflare target |
 | `pnpm login:emdash` | Authenticate the importer with a specified CMS origin |
 | `pnpm import:emdash` | Plan an import; `--apply` writes locally, or remotely with `--target=URL` |
 | `pnpm import:wordpress` | Import published WordPress posts missing from the local archive |
@@ -104,7 +104,7 @@ separate browser/runtime verification.
 
 ```text
 ├── astro.config.mjs          # Integrations, server output, and Cloudflare adapter
-├── wrangler.jsonc            # Worker target, bindings, and schedule
+├── cloudflare.config.ts      # Worker target, bindings, and schedule
 ├── seed/emdash-poc.json       # CMS collections, fields, relation, and taxonomy
 ├── keystatic.config.ts       # Legacy local source-editor schema
 ├── scripts/                  # CMS importer, source importers, and publishing tools

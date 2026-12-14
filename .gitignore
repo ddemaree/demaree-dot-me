@@ -29,6 +29,8 @@ pnpm-debug.log*
 # Licensed font binaries are hosted outside this public repository.
 src/assets/fonts/
 .wrangler
+# Cloudflare build output, generated types, and local D1/R2/KV state
+.cloudflare/
 
 # EmDash local secrets, import manifests, and generated types
 .dev.vars

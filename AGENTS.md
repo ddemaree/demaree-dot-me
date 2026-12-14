@@ -44,7 +44,7 @@ current deployment connection and domain/passkey transfer sequence.
   corpus, `--apply` writes CMS data, and `--update` permits replacing changed
   imports. It is not a merge operation. Preserve importer conflict checks and
   historical date handling.
-- Keep `.dev.vars`, `.emdash/`, `.wrangler/`, and generated `emdash-env.d.ts`
+- Keep `.dev.vars`, `.emdash/`, `.cloudflare/`, `.wrangler/`, and generated `emdash-env.d.ts`
   out of commits. Never commit credentials or encryption keys.
 - Licensed fonts load from their existing hosted CSS configuration. Do not
   replace them or add font binaries to the repository.
@@ -127,7 +127,7 @@ at `/_emdash/admin`, and the legacy local Keystatic editor is at `/keystatic`.
 
 ## Generated files
 
-Do not edit or commit generated output in `dist/`, `.astro/`, `.vercel/`, or
+Do not edit or commit generated output in `dist/`, `.cloudflare/`, `.astro/`, `.vercel/`, or
 `node_modules/`.
 
 ## Relevant documentation
