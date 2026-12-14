@@ -3,7 +3,7 @@
 This experiment lives in the `codex/emdash-poc` worktree. It integrates EmDash
 1.1.0 into the existing Astro design. The public routes on this branch now use
 EmDash; the production domain has not been moved.
-Use pnpm 11.21.0 and Node.js 22.16 or newer. Node.js 24.20.0 was used for
+Use pnpm 11.21.0 and Node.js 22.23.4 or newer. Node.js 24.20.0 was used for
 the full-corpus import and background server verification.
 
 ## What runs here

@@ -1,7 +1,7 @@
 # Project instructions
 
 This repository is the in-progress Astro rebuild of `demaree.me`.
-EmDash 1.5.0 is the public content backend. Astro
+EmDash 1.7.1 is the public content backend. Astro
 uses server output and the Cloudflare adapter; home, blog, post, topic, tag,
 feed, and sitemap routes read CMS data at request time. The
 `demaree-emdash-poc` Worker serves `demaree.me` and its `www`/`log` aliases.
@@ -52,7 +52,7 @@ current deployment connection and domain/passkey transfer sequence.
 ## Toolchain and validation
 
 - Use the package manager pinned by `packageManager`: pnpm 11.21.0.
-- Use Node.js 22.16 or newer; Node 24 was used for migration verification.
+- Use Node.js 22.23.4 or newer; Node 24 was used for migration verification.
 - Do not substitute npm or Yarn commands or generate another lockfile.
 - TypeScript extends Astro's strict configuration.
 - There is no separate test runner or linter. Validate code with `pnpm check`

@@ -13,11 +13,11 @@ done_step() {
 	printf '    done in %ss\n' "$SECONDS"
 }
 
-step "Checking Node.js (needs 22.16 or newer)"
+step "Checking Node.js (needs 22.23.4 or newer)"
 node -e '
-const [major, minor] = process.versions.node.split(".").map(Number);
-if (major < 22 || (major === 22 && minor < 16)) {
-	console.error(`Node.js ${process.versions.node} is too old; need >=22.16.0`);
+const [major, minor, patch] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && (minor < 23 || (minor === 23 && patch < 4)))) {
+	console.error(`Node.js ${process.versions.node} is too old; need >=22.23.4`);
 	process.exit(1);
 }
 console.log(`    node ${process.versions.node}`);
