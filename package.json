@@ -21,7 +21,8 @@
     "login:emdash": "node scripts/login-emdash.mjs",
     "check:emdash": "node scripts/check-emdash-conversion.mjs",
     "check:emdash-site": "node scripts/check-emdash-site.mjs",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy --prebuilt",
+    "deploy:preview": "cf workers versions create --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

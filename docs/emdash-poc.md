@@ -119,9 +119,9 @@ aliases, five topics, and 68 tags.
 | Runtime site origin | `EMDASH_SITE_URL` in `cloudflare.config.ts` |
 | Runtime encryption | `EMDASH_ENCRYPTION_KEY` as a Worker secret |
 
-Build and deploy with `pnpm build` and `pnpm exec cf deploy --prebuilt`. The
-build writes `.cloudflare/output/v1/`, which includes the adapter's session and
-image bindings in addition to `cloudflare.config.ts`. Keep the stable admin
+Build and deploy with `pnpm build` and `pnpm run deploy`. The build writes
+`.cloudflare/output/v1/`, which includes the adapter's session and image
+bindings in addition to `cloudflare.config.ts`. Keep the stable admin
 origin configured before registering production passkeys.
 
 For a new environment, complete administrator setup, then authenticate the
