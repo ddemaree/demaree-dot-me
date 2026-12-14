@@ -86,7 +86,8 @@ in the build environment when building the Worker outside of Workers Builds.
 | `node scripts/check-content-dates.mjs` | Verify source dates and DST behavior across host time zones |
 | `pnpm build` | Create the Cloudflare production build in `dist/` |
 | `pnpm preview` | Preview the production build locally |
-| `pnpm exec wrangler deploy` | Deploy the built Worker to the configured Cloudflare target |
+| `pnpm run deploy` | Deploy the built Worker to the configured Cloudflare target |
+| `pnpm run deploy:preview` | Upload the built Worker as a version without deploying it |
 | `pnpm login:emdash` | Authenticate the importer with a specified CMS origin |
 | `pnpm import:emdash` | Plan an import; `--apply` writes locally, or remotely with `--target=URL` |
 | `pnpm import:wordpress` | Import published WordPress posts missing from the local archive |

@@ -118,7 +118,7 @@ aliases, five topics, and 68 tags.
 | Runtime site origin | `EMDASH_SITE_URL` in `wrangler.jsonc` |
 | Runtime encryption | `EMDASH_ENCRYPTION_KEY` as a Worker secret |
 
-Build and deploy with `pnpm build` and `pnpm exec wrangler deploy`. Deploy the
+Build and deploy with `pnpm build` and `pnpm run deploy`. Deploy the
 Astro-generated Wrangler configuration: it includes the adapter's session and
 image bindings in addition to the source configuration. Keep the stable admin
 origin configured before registering production passkeys.

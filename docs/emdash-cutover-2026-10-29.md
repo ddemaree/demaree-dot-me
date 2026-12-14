@@ -15,8 +15,13 @@ adds no numbered core database migrations. See the [release notes](https://emdas
 
 Cloudflare Builds now connects this repository to `demaree-emdash-poc`:
 
-- `main`: `pnpm build`, then `pnpm exec wrangler deploy`.
-- Other branches: `pnpm build`, then `pnpm exec wrangler versions upload`.
+- `main`: `pnpm build`, then `pnpm run deploy`.
+- Other branches: `pnpm build`, then `pnpm run deploy:preview`.
+
+The `deploy` and `deploy:preview` scripts in `package.json` hold the actual
+deploy commands, so a change to how the Worker deploys ships in the same commit
+as the code that needs it. Change the Workers Builds settings only to point at
+different scripts.
 
 The two Git build triggers on `demaree-dot-me` were removed with owner approval.
 That Worker's deployed version and data were retained for rollback; its three
