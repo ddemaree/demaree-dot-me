@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHeader from '../../components/photos/PhotoHeader.astro';
+import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import { getPhotostream, unavailable, type Photo } from '../../lib/photos';
+import { photoSocialImage } from '../../lib/photo-social';
+
+export const prerender = false;
+
+let photos: Photo[];
+try {
+  photos = await getPhotostream();
+} catch (error) {
+  return unavailable('Photos are temporarily unavailable.', error);
+}
+const image = await photoSocialImage(photos[0]?.image, Astro.url.origin);
+---
+
+<BaseLayout title="Photos — David Demaree" description="Photos by David Demaree." image={image} imageAlt={image ? photos[0].alt : undefined}>
+  <main id="main" class="content-inset archive-page photos-page">
+    <PhotoHeader heading="Photos" current="photos" message={photos.length ? undefined : 'No photos yet.'} />
+    {photos.length > 0 && <PhotoGrid photos={photos} label="All photos, newest first" priority />}
+  </main>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'emdash/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PhotoHeader from '../../../components/photos/PhotoHeader.astro';
+import { getPhotoTags, photoTagUrl, unavailable } from '../../../lib/photos';
+
+export const prerender = false;
+
+let tags: Awaited<ReturnType<typeof getPhotoTags>>;
+try {
+  tags = await getPhotoTags();
+} catch (error) {
+  return unavailable('Photo tags are temporarily unavailable.', error);
+}
+---
+
+<BaseLayout title="Photo tags — David Demaree" description="Photos by David Demaree, by tag.">
+  <main id="main" class="content-inset archive-page photos-page">
+    <PhotoHeader heading="Photo tags" current="tags" message={tags.length ? undefined : 'No tagged photos yet.'} />
+    {tags.length > 0 && (
+      <ul class="album-grid" aria-label="Photo tags">
+        {tags.map((tag) => (
+          <li>
+            <a href={photoTagUrl(tag)}>
+              <span class="album-grid__cover">
+                <Image image={tag.cover.image} alt="" width={720} height={tag.cover.image.width && tag.cover.image.height ? Math.round(720 * tag.cover.image.height / tag.cover.image.width) : 540} />
+              </span>
+              <span class="album-grid__title">{tag.label}</span>
+              <span class="album-grid__count">{tag.count === 1 ? '1 photo' : `${tag.count} photos`}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </main>
+</BaseLayout>

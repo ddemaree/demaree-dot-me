@@ -1,0 +1,31 @@
+---
+import { Image } from 'emdash/ui';
+import { albumUrl, type Album } from '../../lib/photos';
+
+interface Props {
+  albums: Album[];
+  label: string;
+}
+
+const { albums, label } = Astro.props;
+const COVER_WIDTH = 720;
+const coverHeight = (album: Album) => {
+  const image = album.cover?.image;
+  return image?.width && image.height ? Math.round(COVER_WIDTH * image.height / image.width) : Math.round(COVER_WIDTH * 0.75);
+};
+---
+<ul class="album-grid" aria-label={label}>
+  {albums.map((album, index) => (
+    <li>
+      <a href={albumUrl(album)}>
+        <span class="album-grid__cover">
+          {album.cover
+            ? <Image image={album.cover.image} alt="" width={COVER_WIDTH} height={coverHeight(album)} priority={index < 3} />
+            : <span class="album-grid__empty" aria-hidden="true"></span>}
+        </span>
+        <span class="album-grid__title">{album.title}</span>
+        <span class="album-grid__count">{album.photos.length === 1 ? '1 photo' : `${album.photos.length} photos`}</span>
+      </a>
+    </li>
+  ))}
+</ul>

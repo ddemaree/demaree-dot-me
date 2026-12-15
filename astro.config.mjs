@@ -9,6 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 import emdash from 'emdash/astro';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import { cloudflareEmail } from '@emdash-cms/cloudflare/plugins';
+import { photoUpload } from './src/plugins/photo-upload/index.ts';
 
 export default defineConfig({
   site: 'https://demaree.me',
@@ -28,6 +29,7 @@ export default defineConfig({
         cloudflareEmail({
           from: { email: 'noreply@demaree.me', name: 'EmDash' },
         }),
+        photoUpload(),
       ],
     }),
   ],

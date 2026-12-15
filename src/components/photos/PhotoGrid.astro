@@ -1,0 +1,35 @@
+---
+import { Image } from 'emdash/ui';
+import { photoUrl, type Photo } from '../../lib/photos';
+
+interface Props {
+  photos: Photo[];
+  label: string;
+  /** Appended to each photo link so its page can step through this set. */
+  context?: string;
+  /** Load the first few images eagerly (the top of a page). */
+  priority?: boolean;
+}
+
+const { photos, label, context, priority = false } = Astro.props;
+const ROW_HEIGHT = 240;
+function size(photo: Photo) {
+  const ratio = photo.image.width && photo.image.height ? photo.image.width / photo.image.height : 1.5;
+  // Thumbnails are generated at twice the row height for high-density screens.
+  const height = ROW_HEIGHT * 2;
+  return { ratio, width: Math.round(height * ratio), height };
+}
+---
+<ul class="photo-grid" aria-label={label}>
+  {photos.map((photo, index) => {
+    const { ratio, width, height } = size(photo);
+    return (
+      <li style={`--ratio: ${ratio.toFixed(4)}`}>
+        <a href={`${photoUrl(photo)}${context ? `?in=${encodeURIComponent(context)}` : ''}`}>
+          <Image image={photo.image} alt={photo.alt} width={width} height={height} priority={priority && index < 6} />
+          <span class="photo-grid__title">{photo.title}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

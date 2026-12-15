@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHeader from '../../components/photos/PhotoHeader.astro';
+import AlbumGrid from '../../components/photos/AlbumGrid.astro';
+import { getAlbums, unavailable, type Album } from '../../lib/photos';
+
+export const prerender = false;
+
+let albums: Album[];
+try {
+  albums = (await getAlbums()).filter((album) => album.photos.length);
+} catch (error) {
+  return unavailable('Albums are temporarily unavailable.', error);
+}
+---
+
+<BaseLayout title="Albums — David Demaree" description="Photo albums by David Demaree.">
+  <main id="main" class="content-inset archive-page photos-page">
+    <PhotoHeader heading="Albums" current="albums" message={albums.length ? undefined : 'No albums yet.'} />
+    {albums.length > 0 && <AlbumGrid albums={albums} label="Albums" />}
+  </main>
+</BaseLayout>

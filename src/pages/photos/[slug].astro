@@ -1,0 +1,132 @@
+---
+import { Image, PortableText } from 'emdash/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmDashLink from '../../components/EmDashLink.astro';
+import '../../styles/photos.css';
+import {
+  albumUrl,
+  albumsForPhoto,
+  exposureDetails,
+  getAlbum,
+  getPhotoForPage,
+  getPhotosByTag,
+  getPhotostream,
+  photoTagUrl,
+  photoUrl,
+  routeSlug,
+  unavailable,
+  type Album,
+  type Photo,
+} from '../../lib/photos';
+import { formatDate } from '../../lib/taxonomy';
+import { photoSocialImage } from '../../lib/photo-social';
+
+export const prerender = false;
+
+const slug = routeSlug(Astro.params.slug);
+let photo: Photo | undefined;
+let isPreview = false;
+let albums: Album[] = [];
+let sequence: Photo[] = [];
+let context: { label: string; href: string; query: string } | undefined;
+try {
+  if (slug) ({ photo, isPreview } = await getPhotoForPage(slug));
+  if (photo) {
+    albums = await albumsForPhoto(photo);
+    // Previous/next follow the set the visitor came from: an album, a tag,
+    // or (by default) the whole photostream.
+    const inParam = Astro.url.searchParams.get('in') ?? '';
+    const [kind, value] = [inParam.slice(0, inParam.indexOf(':')), inParam.slice(inParam.indexOf(':') + 1)];
+    if (kind === 'album' && value) {
+      const album = await getAlbum(value);
+      if (album?.photos.some((entry) => entry.id === photo!.id)) {
+        sequence = album.photos;
+        context = { label: album.title, href: albumUrl(album), query: inParam };
+      }
+    } else if (kind === 'tag' && value) {
+      const tagged = await getPhotosByTag(value);
+      const tag = photo.tags.find((entry) => entry.slug === value);
+      if (tag && tagged.some((entry) => entry.id === photo!.id)) {
+        sequence = tagged;
+        context = { label: `Tagged “${tag.label}”`, href: photoTagUrl(tag), query: inParam };
+      }
+    }
+    if (!context) sequence = await getPhotostream();
+  }
+} catch (error) {
+  return unavailable('This photo is temporarily unavailable.', error);
+}
+if (!photo) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
+const position = sequence.findIndex((entry) => entry.id === photo.id);
+const linkTo = (entry: Photo | undefined) => entry && `${photoUrl(entry)}${context ? `?in=${encodeURIComponent(context.query)}` : ''}`;
+const previous = linkTo(position > 0 ? sequence[position - 1] : undefined);
+const next = linkTo(position >= 0 ? sequence[position + 1] : undefined);
+const details = exposureDetails(photo);
+const DISPLAY_WIDTH = 1600;
+const displayWidth = Math.min(DISPLAY_WIDTH, photo.image.width ?? DISPLAY_WIDTH);
+const displayHeight = photo.image.width && photo.image.height ? Math.round(displayWidth * photo.image.height / photo.image.width) : undefined;
+const image = isPreview ? undefined : await photoSocialImage(photo.image, Astro.url.origin);
+const description = photo.alt || `${photo.title} by David Demaree.`;
+---
+
+<BaseLayout
+  title={`${photo.title} — Photos by David Demaree`}
+  description={description}
+  type="article"
+  image={image}
+  imageAlt={image ? photo.alt : undefined}
+  noindex={isPreview}
+>
+  <main id="main" class="photo-page">
+    {isPreview && <p class="entry-preview-notice content-inset" role="status">Preview — this view may include unpublished changes.</p>}
+    <figure class="photo-page__figure" {...photo.edit.image}>
+      <Image image={photo.image} alt={photo.alt} width={displayWidth} height={displayHeight} priority sizes="(min-width: 1600px) 1600px, 100vw" />
+    </figure>
+    <nav class="photo-page__pager content-inset" aria-label="Photos">
+      {previous ? <a class="arrow-link" href={previous} rel="prev"><span class="arrow arrow--back" aria-hidden="true"></span>Previous</a> : <span></span>}
+      {context ? <a href={context.href}>{context.label}</a> : <a href="/photos/">Photostream</a>}
+      {next ? <a class="arrow-link" href={next} rel="next">Next<span class="arrow" aria-hidden="true"></span></a> : <span></span>}
+    </nav>
+    <article class="photo-page__info content-inset">
+      <header>
+        <h1 {...(photo.hasTitle ? photo.edit.title : {})}>{photo.title}</h1>
+        {photo.hasTitle && <time datetime={photo.date.toISOString()}>{photo.dateIsTaken ? `Taken ${formatDate(photo.date)}` : formatDate(photo.date)}</time>}
+      </header>
+      {photo.description && (
+        <div class="photo-page__description" {...photo.edit.description}>
+          <PortableText value={photo.description} components={{ mark: { link: EmDashLink } }} />
+        </div>
+      )}
+      <dl class="photo-page__meta">
+        {details.map(({ label, value }) => (<div><dt>{label}</dt><dd>{value}</dd></div>))}
+        {photo.locationName && (
+          <div>
+            <dt>Location</dt>
+            <dd>{photo.locationName}</dd>
+          </div>
+        )}
+        {photo.showPreciseLocation && photo.coords && (
+          <div>
+            <dt>Coordinates</dt>
+            <dd>{photo.coords.lat.toFixed(5)}, {photo.coords.lng.toFixed(5)}</dd>
+          </div>
+        )}
+        {albums.length > 0 && (
+          <div>
+            <dt>{albums.length === 1 ? 'Album' : 'Albums'}</dt>
+            <dd><ul>{albums.map((album) => <li><a href={albumUrl(album)}>{album.title}</a></li>)}</ul></dd>
+          </div>
+        )}
+        {photo.tags.length > 0 && (
+          <div>
+            <dt>Tags</dt>
+            <dd><ul class="photo-page__tags">{photo.tags.map((tag) => <li><a href={photoTagUrl(tag)}>{tag.label}</a></li>)}</ul></dd>
+          </div>
+        )}
+      </dl>
+    </article>
+  </main>
+</BaseLayout>
