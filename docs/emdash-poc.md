@@ -52,7 +52,7 @@ server has been stopped.
 Local `.dev.vars` contains `EMDASH_SITE_URL=http://localhost:4321` and a local
 `EMDASH_ENCRYPTION_KEY`. Generate a new key with `pnpm exec emdash secrets
 generate` when setting up another environment. `.dev.vars`, `.dev.vars.*`,
-`.emdash/`, generated types, and `.wrangler/` are ignored. Keep keys out of
+`.emdash/`, generated types, and `.cloudflare/` are ignored. Keep keys out of
 Git and retain each environment's encryption key separately from its database.
 
 The default import is a read-only dry-run of eight representative posts.
@@ -94,8 +94,9 @@ dates remain separate from CMS editorial timestamps. Public modification
 metadata now follows EmDash’s `updatedAt`, including import-time writes, so
 later CMS edits advance it; publication dates retain their historical instants.
 
-Local D1, R2, and KV state is isolated under `.wrangler/state/`. The adapter uses
-`remoteBindings: false`. Deploying code does **not** transfer this local data;
+Local D1, R2, and KV state is isolated under `.cloudflare/state/`. Earlier
+adapter versions used `.wrangler/state/`; copy its `v3/` directory across to
+keep older local data. The adapter uses `remoteBindings: false`. Deploying code does **not** transfer this local data;
 remote content must be imported or transferred separately.
 
 ## Experimental Cloudflare target
@@ -115,12 +116,12 @@ aliases, five topics, and 68 tags.
 | D1 ID | `573cf7d8-e8b7-4621-b802-3b37317e9440` |
 | R2 bucket | `demaree-emdash-poc-media` |
 | Session KV | `demaree-emdash-poc-session` (`e11083a3ed6e4fcca5937af316917fd2`) |
-| Runtime site origin | `EMDASH_SITE_URL` in `wrangler.jsonc` |
+| Runtime site origin | `EMDASH_SITE_URL` in `cloudflare.config.ts` |
 | Runtime encryption | `EMDASH_ENCRYPTION_KEY` as a Worker secret |
 
-Build and deploy with `pnpm build` and `pnpm run deploy`. Deploy the
-Astro-generated Wrangler configuration: it includes the adapter's session and
-image bindings in addition to the source configuration. Keep the stable admin
+Build and deploy with `pnpm build` and `pnpm run deploy`. The build writes
+`.cloudflare/output/v1/`, which includes the adapter's session and image
+bindings in addition to `cloudflare.config.ts`. Keep the stable admin
 origin configured before registering production passkeys.
 
 For a new environment, complete administrator setup, then authenticate the

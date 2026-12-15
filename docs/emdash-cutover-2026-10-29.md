@@ -21,7 +21,10 @@ Cloudflare Builds now connects this repository to `demaree-emdash-poc`:
 The `deploy` and `deploy:preview` scripts in `package.json` hold the actual
 deploy commands, so a change to how the Worker deploys ships in the same commit
 as the code that needs it. Change the Workers Builds settings only to point at
-different scripts.
+different scripts. Since the move to `@astrojs/cloudflare` 15, which reads
+`cloudflare.config.ts` and writes the Worker to `.cloudflare/output/v1/`, they
+run `cf deploy --prebuilt` and `cf workers versions create --prebuilt` instead
+of `wrangler deploy` and `wrangler versions upload`.
 
 The two Git build triggers on `demaree-dot-me` were removed with owner approval.
 That Worker's deployed version and data were retained for rollback; its three
