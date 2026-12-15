@@ -1,0 +1,23 @@
+---
+import '../../styles/photos.css';
+
+interface Props {
+  heading: string;
+  current?: 'photos' | 'albums' | 'tags';
+  message?: string;
+}
+
+const { heading, current, message } = Astro.props;
+const links = [
+  { key: 'photos', text: 'Photostream', href: '/photos/' },
+  { key: 'albums', text: 'Albums', href: '/albums/' },
+  { key: 'tags', text: 'Photo tags', href: '/photos/tags/' },
+];
+---
+<header class="archive-heading">
+  <h1>{heading}</h1>
+  <nav aria-label="Browse photos">
+    {links.filter(({ key }) => key !== current).map(({ text, href }) => <a href={href}>{text}</a>)}
+  </nav>
+  {message && <p>{message}</p>}
+</header>

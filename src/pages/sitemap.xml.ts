@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getPublishedPosts, getTopics, postTagSlugs } from '../lib/taxonomy';
+import { albumUrl, getAlbums, getPhotoTags, getPhotostream, photoTagUrl, photoUrl } from '../lib/photos';
 import { isProductionSite } from '../lib/site-origin';
 import { escapeXml } from '../lib/xml';
 
@@ -9,7 +10,9 @@ export const GET: APIRoute = async ({ site, url }) => {
   try {
     if (!site) throw new Error('A site URL is required to generate the sitemap.');
 
-    const [posts, topics] = await Promise.all([getPublishedPosts(), getTopics()]);
+    const [posts, topics, photos, albums, photoTags] = await Promise.all([
+      getPublishedPosts(), getTopics(), getPhotostream(), getAlbums(), getPhotoTags(),
+    ]);
     const tags = new Set(posts.flatMap((post) => postTagSlugs(post).map(({ slug }) => slug)));
     const paths = [
       '/',
@@ -19,6 +22,10 @@ export const GET: APIRoute = async ({ site, url }) => {
       '/labels/',
       ...topics.map((topic) => `/topics/${encodeURIComponent(topic.id)}/`),
       ...[...tags].filter(Boolean).sort().map((tag) => `/labels/${encodeURIComponent(tag)}/`),
+      ...(photos.length ? ['/photos/', '/albums/', '/photos/tags/'] : []),
+      ...albums.filter((album) => album.photos.length).map(albumUrl),
+      ...photoTags.map(photoTagUrl),
+      ...photos.map(photoUrl),
     ];
     const urls = paths.map((path) => `<url><loc>${escapeXml(new URL(path, site).href)}</loc></url>`);
 

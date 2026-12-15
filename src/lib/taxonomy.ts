@@ -26,7 +26,7 @@ export type TopicEntry = ContentEntry<TopicData & { description: string; inNav: 
 // an editor session. Single-post previews use the validated original context.
 const publicContexts = new WeakMap<EmDashRequestContext, EmDashRequestContext>();
 const requestData = new WeakMap<EmDashRequestContext, Map<string, Promise<unknown>>>();
-function publicQuery<T>(key: string, query: () => Promise<T>): Promise<T> {
+export function publicQuery<T>(key: string, query: () => Promise<T>): Promise<T> {
   const context = getRequestContext();
   if (!context) return runWithContext({ editMode: false }, query);
   let publicContext = publicContexts.get(context);
@@ -44,7 +44,7 @@ function publicQuery<T>(key: string, query: () => Promise<T>): Promise<T> {
   return promise;
 }
 
-async function publishedCollection<T>(collection: string): Promise<ContentEntry<T>[]> {
+export async function publishedCollection<T>(collection: string): Promise<ContentEntry<T>[]> {
   const entries: ContentEntry<T>[] = [];
   let cursor: string | undefined;
   do {

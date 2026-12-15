@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PhotoHeader from '../../../components/photos/PhotoHeader.astro';
+import PhotoGrid from '../../../components/photos/PhotoGrid.astro';
+import { getPhotosByTag, routeSlug, unavailable, type Photo } from '../../../lib/photos';
+import { photoSocialImage } from '../../../lib/photo-social';
+
+export const prerender = false;
+
+const slug = routeSlug(Astro.params.slug) ?? '';
+let photos: Photo[];
+try {
+  photos = slug ? await getPhotosByTag(slug) : [];
+} catch (error) {
+  return unavailable('Photos are temporarily unavailable.', error);
+}
+if (!photos.length) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
+const label = photos[0].tags.find((tag) => tag.slug === slug)?.label ?? slug;
+const image = await photoSocialImage(photos[0].image, Astro.url.origin);
+---
+
+<BaseLayout title={`Photos tagged “${label}” — David Demaree`} description={`Photos by David Demaree tagged “${label}”.`} image={image} imageAlt={image ? photos[0].alt : undefined}>
+  <main id="main" class="content-inset archive-page photos-page">
+    <PhotoHeader heading={label} message={photos.length === 1 ? '1 photo' : `${photos.length} photos`} />
+    <PhotoGrid photos={photos} label={`Photos tagged ${label}`} context={`tag:${slug}`} priority />
+  </main>
+</BaseLayout>

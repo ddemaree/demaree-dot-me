@@ -86,7 +86,10 @@ at `/_emdash/admin`, and the legacy local Keystatic editor is at `/keystatic`.
 
 - `src/pages/` owns file-based routes. Public routes include `/`, `/about/`,
   `/blog/`, `/p/[slug]/`, `/topics/`, `/topics/[slug]/`, `/labels/`,
-  `/labels/[slug]/`, `/feed.xml`, `/sitemap.xml`, and `/robots.txt`.
+  `/labels/[slug]/`, `/photos/`, `/photos/[slug]/`, `/photos/tags/`,
+  `/photos/tags/[slug]/`, `/albums/`, `/albums/[slug]/`, `/feed.xml`,
+  `/sitemap.xml`, and `/robots.txt`. Photo routes are described in
+  [docs/photos.md](docs/photos.md).
 - CMS-dependent pages and navigation render on demand. Do not prerender CMS
   snapshots during the build. Old `/emdash-test/` URLs redirect to the normal
   public blog/post routes.

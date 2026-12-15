@@ -1,0 +1,45 @@
+---
+import { PortableText } from 'emdash/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoHeader from '../../components/photos/PhotoHeader.astro';
+import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import EmDashLink from '../../components/EmDashLink.astro';
+import { getAlbumForPage, routeSlug, unavailable, type Album } from '../../lib/photos';
+import { photoSocialImage } from '../../lib/photo-social';
+
+export const prerender = false;
+
+const slug = routeSlug(Astro.params.slug);
+let album: Album | undefined;
+let isPreview = false;
+try {
+  if (slug) ({ album, isPreview } = await getAlbumForPage(slug));
+} catch (error) {
+  return unavailable('This album is temporarily unavailable.', error);
+}
+if (!album) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
+const count = album.photos.length === 1 ? '1 photo' : `${album.photos.length} photos`;
+const image = isPreview ? undefined : await photoSocialImage(album.cover?.image, Astro.url.origin);
+---
+
+<BaseLayout
+  title={`${album.title} — Photos by David Demaree`}
+  description={`${album.title}: ${count} by David Demaree.`}
+  image={image}
+  imageAlt={image ? album.cover?.alt : undefined}
+  noindex={isPreview}
+>
+  <main id="main" class="content-inset archive-page photos-page">
+    {isPreview && <p class="entry-preview-notice" role="status">Preview — this view may include unpublished changes.</p>}
+    <PhotoHeader heading={album.title} message={count} />
+    {album.description && (
+      <div class="album-description" {...album.edit.description}>
+        <PortableText value={album.description} components={{ mark: { link: EmDashLink } }} />
+      </div>
+    )}
+    {album.photos.length > 0 && <PhotoGrid photos={album.photos} label={`Photos in ${album.title}`} context={`album:${album.id}`} priority />}
+  </main>
+</BaseLayout>

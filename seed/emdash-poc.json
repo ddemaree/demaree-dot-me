@@ -51,6 +51,44 @@
         { "slug": "original_metadata", "label": "Original frontmatter", "type": "json" },
         { "slug": "import_hash", "label": "Import hash", "type": "string" }
       ]
+    },
+    {
+      "slug": "photos",
+      "label": "Photos",
+      "labelSingular": "Photo",
+      "supports": ["drafts", "revisions", "preview"],
+      "urlPattern": "/photos/{slug}/",
+      "dateField": "taken_at",
+      "admin": { "listColumns": ["taken_at", "location_name"] },
+      "fields": [
+        { "slug": "image", "label": "Image", "type": "image", "required": true, "validation": { "allowedMimeTypes": ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"] } },
+        { "slug": "alt", "label": "Alt text", "type": "text" },
+        { "slug": "title", "label": "Title", "type": "string", "searchable": true },
+        { "slug": "description", "label": "Description", "type": "portableText" },
+        { "slug": "taken_at", "label": "Date taken", "type": "datetime" },
+        { "slug": "file_created_at", "label": "File created", "type": "datetime" },
+        { "slug": "camera_model", "label": "Camera model", "type": "string" },
+        { "slug": "iso", "label": "ISO", "type": "integer" },
+        { "slug": "f_stop", "label": "f-stop", "type": "number" },
+        { "slug": "shutter_speed", "label": "Shutter speed", "type": "string" },
+        { "slug": "location_name", "label": "Location", "type": "string" },
+        { "slug": "location_coords", "label": "Coordinates", "type": "json" },
+        { "slug": "show_precise_location", "label": "Show map pin", "type": "boolean", "defaultValue": false },
+        { "slug": "albums", "label": "Albums", "type": "reference", "validation": { "relation": "album_photos", "relationSide": "child", "multiple": true } }
+      ]
+    },
+    {
+      "slug": "albums",
+      "label": "Albums",
+      "labelSingular": "Album",
+      "supports": ["drafts", "revisions", "preview"],
+      "urlPattern": "/albums/{slug}/",
+      "fields": [
+        { "slug": "title", "label": "Title", "type": "string", "required": true, "searchable": true },
+        { "slug": "description", "label": "Description", "type": "portableText" },
+        { "slug": "photos", "label": "Photos", "type": "reference", "validation": { "relation": "album_photos", "relationSide": "parent", "multiple": true } },
+        { "slug": "cover_photo", "label": "Cover photo", "type": "reference", "validation": { "relation": "album_cover", "relationSide": "parent", "multiple": false } }
+      ]
     }
   ],
   "relations": [
@@ -63,6 +101,25 @@
       "childLabel": "Posts",
       "childLabelSingular": "Post",
       "maxParentsPerChild": 1
+    },
+    {
+      "slug": "album_photos",
+      "parentCollection": "albums",
+      "childCollection": "photos",
+      "parentLabel": "Albums",
+      "parentLabelSingular": "Album",
+      "childLabel": "Photos",
+      "childLabelSingular": "Photo"
+    },
+    {
+      "slug": "album_cover",
+      "parentCollection": "albums",
+      "childCollection": "photos",
+      "parentLabel": "Cover of albums",
+      "parentLabelSingular": "Cover of album",
+      "childLabel": "Cover photo",
+      "childLabelSingular": "Cover photo",
+      "maxChildrenPerParent": 1
     }
   ],
   "taxonomies": [
@@ -72,6 +129,13 @@
       "labelSingular": "Tag",
       "hierarchical": false,
       "collections": ["posts"]
+    },
+    {
+      "name": "photo_tag",
+      "label": "Photo tags",
+      "labelSingular": "Photo tag",
+      "hierarchical": false,
+      "collections": ["photos"]
     }
   ]
 }

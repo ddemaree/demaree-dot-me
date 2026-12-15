@@ -18,6 +18,7 @@
     "astro": "astro",
     "generate-types": "cf workers types",
     "import:emdash": "node scripts/import-emdash.mjs",
+    "schema:photos": "node scripts/apply-photos-schema.mjs",
     "login:emdash": "node scripts/login-emdash.mjs",
     "check:emdash": "node scripts/check-emdash-conversion.mjs",
     "check:emdash-site": "node scripts/check-emdash-site.mjs",
