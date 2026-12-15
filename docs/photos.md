@@ -52,3 +52,26 @@ It creates only what is missing and never changes or deletes existing items.
 The token needs schema write and taxonomy manage permissions. The collection
 `dateField` from the seed is not settable through the API; it only affects
 the admin list.
+
+## Uploading
+
+The site-local plugin in `src/plugins/photo-upload/` adds **Upload photos**
+to the EmDash admin sidebar (`/_emdash/admin/plugins/photo-upload/upload`).
+It runs entirely in the editor's browser against EmDash's own REST API with
+the signed-in session, and declares no plugin capabilities or server routes.
+
+- Pick or drop several files at once: JPEG, HEIC/HEIF, PNG, WebP or AVIF.
+- `exif.ts` reads camera make and model, date taken and created, ISO,
+  aperture, shutter speed, GPS and pixel size from JPEG and HEIF files, plus
+  the title, description and IPTC City/State/Country that Lightroom writes to
+  XMP. It has no third-party dependency.
+- EXIF times without an offset are read in `America/New_York`, like the
+  site's other offset-free timestamps.
+- Each file is uploaded with the `photos.image` field ID, so the field's
+  `allowedMimeTypes` admit HEIC (EmDash's global allowlist does not).
+- Each photo gets a random 10-character ID, the batch's tags (new tags are
+  created) and an existing or new album. With "Publish" on, photos with alt
+  text are published along with the album; photos without alt text stay
+  drafts.
+- Browsers other than Safari cannot preview HEIC; the page shows a
+  placeholder and uses the size stated in the file.
