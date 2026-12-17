@@ -40,3 +40,6 @@ emdash-env.d.ts
 
 # Amp orb portal links, generated per orb
 .amp/portals/
+
+# PostHog wizard scratch files
+.posthog/

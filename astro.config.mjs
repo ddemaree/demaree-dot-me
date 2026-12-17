@@ -9,6 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 import emdash from 'emdash/astro';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import { cloudflareEmail } from '@emdash-cms/cloudflare/plugins';
+import posthogSourcemaps from './src/integrations/posthog-sourcemaps.mjs';
 
 export default defineConfig({
   site: 'https://demaree.me',
@@ -30,6 +31,7 @@ export default defineConfig({
         }),
       ],
     }),
+    posthogSourcemaps(),
   ],
   // Local D1, R2, and session data stay in this worktree during development.
   adapter: cloudflare({ remoteBindings: false }),
