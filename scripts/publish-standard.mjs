@@ -24,11 +24,18 @@ import { BskyAgent } from '@atproto/api';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { Temporal } from '@js-temporal/polyfill';
 import { readPublishedEmDashPosts } from './lib/emdash-published.mjs';
-import { documentRkey, documentUri, publicationUri } from '../src/lib/standard-site.mjs';
+import {
+  DOCUMENT_NSID,
+  PUBLICATION_NSID,
+  PUBLISH_CUTOFF,
+  documentRecord,
+  documentRkey,
+  documentUri,
+  postPath,
+  publicationUri,
+} from '../src/lib/standard-site.mjs';
 
 const BSKY_SERVICE = 'https://bsky.social';
-const PUBLICATION_NSID = 'site.standard.publication';
-const DOCUMENT_NSID = 'site.standard.document';
 const SITE_URL = 'https://demaree.me';
 
 const createPublication = process.argv.includes('--create-publication');
@@ -38,7 +45,7 @@ const singlePost = singlePostIdx !== -1 ? process.argv[singlePostIdx + 1] : null
 
 // Preserve the original January 1 cutoff at midnight in America/New_York.
 // CMS system timestamps identify instants, so compare milliseconds.
-const PUBLISH_AFTER = Temporal.Instant.from('2026-01-01T00:00:00-05:00').epochMilliseconds;
+const PUBLISH_AFTER = Temporal.Instant.from(PUBLISH_CUTOFF).epochMilliseconds;
 
 if (singlePostIdx !== -1 && (!singlePost || singlePost.startsWith('--'))) {
   throw new Error('--post requires a post slug.');
@@ -78,8 +85,8 @@ async function readPosts() {
       slug,
       title: entry.data.title,
       description: typeof entry.data.description === 'string' ? entry.data.description : '',
-      path: `/p/${encodeURIComponent(slug)}/`,
-      url: `${SITE_URL}/p/${encodeURIComponent(slug)}/`,
+      path: postPath(slug),
+      url: `${SITE_URL}${postPath(slug)}`,
       publishedAt: instant.toString(),
     });
   }
@@ -155,14 +162,13 @@ async function publishDocument(agent, effectiveDid, pubUri, post) {
     repo: effectiveDid,
     collection: DOCUMENT_NSID,
     rkey: documentRkey(post.slug),
-    record: {
-      $type: DOCUMENT_NSID,
+    record: documentRecord({
+      site: pubUri,
       title: post.title,
       description: post.description,
-      site: pubUri,
       path: post.path,
       publishedAt: post.publishedAt,
-    },
+    }),
   });
 
   console.log(`Published: ${post.title} (${post.slug})`);
