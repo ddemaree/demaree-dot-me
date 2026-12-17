@@ -159,6 +159,36 @@ and page verification links share the same identity helper. Records use the
 (`site`, `path`, and `publishedAt`). [AT record keys](https://atproto.com/specs/record-key)
 cannot contain slashes.
 
+### Publishing on publish
+
+The `standard-site` EmDash plugin in `src/plugins/standard-site/` keeps those
+records current without running the script. It is registered in
+`astro.config.mjs` and runs inside the Worker:
+
+- Publishing a post writes or overwrites its document record. This includes
+  scheduled posts and republishing after an edit.
+- Unpublishing a post deletes its record.
+- Trashing or deleting a post deletes its record, if the plugin wrote it. The
+  delete event carries no slug, so records written only by the script are not
+  found this way; unpublish such a post first.
+- Changing a published post's slug moves it to a new record and deletes the old
+  one on the next publish.
+
+The plugin uses the same record keys, paths, and January 1, 2026 cutoff as the
+script, so both write the same records. It needs two Worker secrets on
+`demaree-emdash-poc`, and does nothing but log a notice when either is missing:
+
+- `STANDARD_SITE_HANDLE`: the Bluesky handle, `demar.ee`.
+- `STANDARD_SITE_APP_PASSWORD`: a Bluesky app password. Store it as a secret.
+
+Failures are logged by the Worker and never block publishing. A failed sync is
+not retried; publish the post again or run the script.
+
+The plugin does not create the publication record or the
+`/.well-known/site.standard.publication` file. Run
+`pnpm standard:publish --create-publication` once for those, and use the script
+to backfill posts published before the plugin was deployed.
+
 The read-only migration audit found no existing Standard.site publication or
 document records for the documented `demar.ee` identity, and production's
 publication verification endpoint returned 404. No AT records were published

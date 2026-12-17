@@ -69,7 +69,7 @@ if (!indexable) Astro.response.headers.set('X-Robots-Tag', 'noindex');
     {type === 'article' && updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()} />}
     <link rel="alternate" type="application/rss+xml" title="David Demaree" href="/feed/" />
     {standardDocumentUri && (
-      <link rel="site-standard-document" href={standardDocumentUri} />
+      <link rel="site.standard.document" href={standardDocumentUri} />
     )}
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
