@@ -75,6 +75,25 @@ In Cloudflare Workers Builds for `demaree-emdash-poc`, set
 both variables at build time. Set them in `.env.local` for local builds or
 in the build environment when building the Worker outside of Workers Builds.
 
+### Error tracking
+
+PostHog also captures uncaught browser exceptions on the same indexable pages.
+The Worker itself does not report errors to PostHog.
+
+`pnpm build` uploads browser source maps to PostHog with the `hog` CLI and links them to a
+`demaree-dot-me` release versioned by commit, through the integration in
+`src/integrations/posthog-sourcemaps.mjs`. The upload runs when both of these
+are set in the build environment, and is skipped otherwise:
+
+- `HOG_PERSONAL_API_KEY`: a PostHog personal API key with only the
+  `error_tracking:write` scope, limited to this project. Store it as a
+  secret; it is not the public project token.
+- `HOG_PROJECT_ID`: `747467`.
+
+Set `HOG_HOST` only if the project moves off PostHog US Cloud. Source
+maps are generated for the upload alone and deleted from the build output before
+deployment. A failed upload logs an error and does not fail the build.
+
 ## Commands
 
 | Command | Purpose |
