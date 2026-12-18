@@ -2,6 +2,7 @@
 import { Image, PortableText } from 'emdash/ui';
 import EmDashHtmlBlock from './EmDashHtmlBlock.astro';
 import EmDashLink from './EmDashLink.astro';
+import EmDashTweet from './EmDashTweet.astro';
 import type { EmDashPostEntry } from '../lib/emdash-post';
 
 interface Props {
@@ -26,5 +27,5 @@ const content = editable ? post.data.content ?? [] : structuredClone(post.data.c
 )}
 <PortableText
   value={content}
-  components={{ type: { htmlBlock: EmDashHtmlBlock }, mark: { link: EmDashLink } }}
+  components={{ type: { htmlBlock: EmDashHtmlBlock, tweet: EmDashTweet }, mark: { link: EmDashLink } }}
 />
