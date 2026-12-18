@@ -9,6 +9,7 @@ import cloudflare from '@astrojs/cloudflare';
 import emdash from 'emdash/astro';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import { cloudflareEmail } from '@emdash-cms/cloudflare/plugins';
+import { embedsPlugin } from '@emdash-cms/plugin-embeds';
 import { standardSite } from './src/plugins/standard-site/index.ts';
 
 export default defineConfig({
@@ -30,6 +31,9 @@ export default defineConfig({
           from: { email: 'noreply@demaree.me', name: 'EmDash' },
         }),
         standardSite(),
+        // Tweet, Bluesky, Mastodon, YouTube, Vimeo, Gist, and link-preview blocks,
+        // rendered server-side from the stored URL.
+        embedsPlugin(),
       ],
     }),
   ],
