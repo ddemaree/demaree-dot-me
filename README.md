@@ -175,10 +175,13 @@ records current without running the script. It is registered in
   one on the next publish.
 
 The plugin uses the same record keys, paths, and January 1, 2026 cutoff as the
-script, so both write the same records. It needs two Worker secrets on
-`demaree-emdash-poc`, and does nothing but log a notice when either is missing:
+script, so both write the same records. It reads these Worker values on
+`demaree-emdash-poc`, and does nothing but log a notice when the handle or app
+password is missing:
 
-- `STANDARD_SITE_HANDLE`: the Bluesky handle, `demar.ee`.
+- `STANDARD_SITE_HANDLE` and `STANDARD_SITE_DID`: the public Bluesky handle
+  (`demar.ee`) and DID. Both are plain-text vars in `cloudflare.config.ts`;
+  strict deploys abort if the dashboard holds values the config lacks.
 - `STANDARD_SITE_APP_PASSWORD`: a Bluesky app password. Store it as a secret.
 
 Failures are logged by the Worker and never block publishing. A failed sync is

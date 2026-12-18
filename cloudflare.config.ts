@@ -20,6 +20,9 @@ export default defineConfig({
 		],
 		env: {
 			EMDASH_SITE_URL: bindings.text("https://demaree.me"),
+			// Public standard.site identity; STANDARD_SITE_APP_PASSWORD stays a dashboard secret.
+			STANDARD_SITE_HANDLE: bindings.text("demar.ee"),
+			STANDARD_SITE_DID: bindings.text("did:plc:6cdbk4mtl5yczhs24xmdy7va"),
 			DB: bindings.d1({
 				name: "demaree-emdash-poc",
 				id: "573cf7d8-e8b7-4621-b802-3b37317e9440",
