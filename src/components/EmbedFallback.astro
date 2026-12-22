@@ -1,0 +1,12 @@
+---
+// Renders the slotted embed, or a plain link when the embed renders nothing
+// (for example, a deleted or private post whose oEmbed lookup fails).
+interface Props {
+  url: string;
+}
+
+const { url } = Astro.props;
+const embed = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+
+{embed ? <Fragment set:html={embed} /> : url && <p class="embed-fallback"><a href={url}>{url}</a></p>}

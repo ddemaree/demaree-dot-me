@@ -1,0 +1,17 @@
+---
+import { Tweet } from '@emdash-cms/plugin-embeds/astro';
+import EmbedFallback from './EmbedFallback.astro';
+
+interface Props {
+  node: { _type: 'tweet'; _key: string; id?: string; theme?: 'light' | 'dark' };
+}
+
+const { node } = Astro.props;
+const url = typeof node?.id === 'string' ? node.id.trim() : '';
+---
+
+{url && (
+  <EmbedFallback url={url}>
+    <Tweet node={{ ...node, id: url }} />
+  </EmbedFallback>
+)}

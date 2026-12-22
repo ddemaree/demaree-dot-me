@@ -37,6 +37,12 @@ current deployment connection and domain/passkey transfer sequence.
 - Keep preview hosts excluded from indexing. The production CMS origin is
   `https://demaree.me`; keep it aligned with the Cloudflare Custom Domains.
   Changing an admin hostname also requires the passkey handover flow.
+- Social and video embeds (tweet, Bluesky, Mastodon, YouTube, Vimeo, Gist,
+  link preview) come from `@emdash-cms/plugin-embeds`, pinned to the release
+  built against the installed EmDash version (0.1.62 for 1.7.1; 0.1.63 needs
+  1.8). Bump it with EmDash. They render server-side from the stored URL;
+  `src/components/EmDashTweet.astro` falls back to a plain link when a tweet
+  cannot be fetched.
 - Keep local bindings local with `remoteBindings: false`. Local D1/R2 data does
   not transfer on deployment. Remote imports require an explicit target and
   authorization for that target.
